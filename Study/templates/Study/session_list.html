@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Study Sessions</h1>
+
+  <form method="get">
+    <label for="subject">Subject:</label>
+    <select name="subject" id="subject" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for subject in subjects %}
+        <option value="{{ subject.id }}" {% if selected == subject.id|stringformat:"s" %}selected{% endif %}>
+          {{ subject.name }}
+        </option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit">Filter</button></noscript>
+  </form>
+
+  {% for session in sessions %}
+    <div class="card">
+      <h3><a href="{% url 'session_detail' session.pk %}">{{ session.title }}</a></h3>
+      <p class="muted">
+        {{ session.subject }} · {{ session.start_time|date:"D, M j, Y g:i A" }}
+        · Tutor: {{ session.tutor.username }} · {{ session.spots_left }} spots left
+      </p>
+    </div>
+  {% empty %}
+    <p>No sessions found.</p>
+  {% endfor %}
+{% endblock %}

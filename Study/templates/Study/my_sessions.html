@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>My Sessions</h1>
+  <a class="btn" href="{% url 'session_create' %}">+ New session</a>
+
+  {% for session in sessions %}
+    <div class="card">
+      <h3><a href="{% url 'session_detail' session.pk %}">{{ session.title }}</a></h3>
+      <p class="muted">
+        {{ session.subject }} · {{ session.start_time|date:"D, M j, Y g:i A" }}
+        · {{ session.rsvps.count }}/{{ session.capacity }} signed up
+      </p>
+
+      {% if session.rsvps.all %}
+        <strong>Students:</strong>
+        <ul>
+          {% for rsvp in session.rsvps.all %}
+            <li>{{ rsvp.student.username }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No RSVPs yet.</p>
+      {% endif %}
+
+      <a class="btn" href="{% url 'session_update' session.pk %}">Edit</a>
+      <a class="btn danger" href="{% url 'session_delete' session.pk %}">Delete</a>
+    </div>
+  {% empty %}
+    <p>You haven't created any sessions yet.</p>
+  {% endfor %}
+{% endblock %}

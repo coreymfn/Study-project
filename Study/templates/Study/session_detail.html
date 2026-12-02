@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+  <h1>{{ session.title }}</h1>
+  <p class="muted">
+    {{ session.subject }} · {{ session.start_time|date:"l, F j, Y g:i A" }}
+    · Tutor: {{ session.tutor.username }}
+  </p>
+  <p>{{ session.description|default:"No description provided."|linebreaksbr }}</p>
+  <p><strong>{{ session.spots_left }}</strong> of {{ session.capacity }} spots left</p>
+
+  {% if user.is_authenticated %}
+    {% if can_rsvp %}
+      {% if has_rsvp %}
+        <p>✅ You're signed up for this session.</p>
+      {% else %}
+        <form method="post" action="{% url 'rsvp_create' session.pk %}">
+          {% csrf_token %}
+          <button type="submit">RSVP</button>
+        </form>
+      {% endif %}
+    {% endif %}
+
+    {% if can_edit %}
+      <a class="btn" href="{% url 'session_update' session.pk %}">Edit</a>
+    {% endif %}
+    {% if can_delete %}
+      <a class="btn danger" href="{% url 'session_delete' session.pk %}">Delete</a>
+    {% endif %}
+
+    {% if has_rsvp or session.tutor == user %}
+      <p>
+        <a class="btn" href="{% url 'session_messages' session.pk %}">
+          Open conversation
+        </a>
+      </p>
+    {% endif %}
+  {% else %}
+    <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to RSVP.</p>
+  {% endif %}
+
+  <p><a href="{% url 'session_list' %}">← Back to sessions</a></p>
+{% endblock %}

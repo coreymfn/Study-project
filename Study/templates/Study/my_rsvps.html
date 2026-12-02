@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>My RSVPs</h1>
+
+  {% for rsvp in rsvps %}
+    <div class="card">
+      <h3><a href="{% url 'session_detail' rsvp.session.pk %}">{{ rsvp.session.title }}</a></h3>
+      <p class="muted">
+        {{ rsvp.session.subject }} · {{ rsvp.session.start_time|date:"D, M j, Y g:i A" }}
+      </p>
+      <a class="btn danger" href="{% url 'rsvp_delete' rsvp.pk %}">Cancel RSVP</a>
+    </div>
+  {% empty %}
+    <p>You haven't RSVP'd to any sessions yet. <a href="{% url 'session_list' %}">Browse sessions</a></p>
+  {% endfor %}
+{% endblock %}

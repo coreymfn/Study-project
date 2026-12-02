@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation - {{ session.title }}{% endblock %}
+
+{% block content %}
+  <h1>Conversation</h1>
+
+  <p class="muted">
+    Session: {{ session.title }}
+    · Tutor: {{ session.tutor.username }}
+  </p>
+
+  <hr>
+
+  <div class="messages">
+    {% for message in conversation %}
+      <div class="message">
+        <p>
+          <strong>{{ message.sender.username }}</strong>
+          <span class="muted">
+            {{ message.created_at|date:"M j, Y g:i A" }}
+          </span>
+        </p>
+
+        <p>{{ message.body|linebreaksbr }}</p>
+      </div>
+    {% empty %}
+      <p>No messages yet. Start the conversation!</p>
+    {% endfor %}
+  </div>
+
+  <hr>
+
+  <h2>Send a message</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {{ form.body.label_tag }}
+    {{ form.body }}
+
+    {% if form.body.errors %}
+      <p class="error">{{ form.body.errors }}</p>
+    {% endif %}
+
+    <button type="submit">Send message</button>
+  </form>
+
+  <p>
+    <a href="{% url 'session_detail' session.pk %}">
+      ← Back to session
+    </a>
+  </p>
+{% endblock %}
